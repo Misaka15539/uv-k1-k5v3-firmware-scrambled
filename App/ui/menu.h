@@ -41,7 +41,7 @@ enum
     MENU_OFFSET,
     MENU_TOT,
     MENU_W_N,
-#ifndef ENABLE_FEAT_F4HWN
+#if !defined(ENABLE_FEAT_F4HWN) || defined(ENABLE_SCRAMBLER)
     MENU_SCR,
 #endif
     MENU_BCL,
@@ -117,7 +117,7 @@ enum
     MENU_500TX,
 #endif
     MENU_350EN,
-#ifndef ENABLE_FEAT_F4HWN
+#if !defined(ENABLE_FEAT_F4HWN) || defined(ENABLE_SCRAMBLER)
     MENU_SCREN,
 #endif
 #ifdef ENABLE_F_CAL_MENU
@@ -234,7 +234,7 @@ extern const char* const            gSubMenu_BAT_TXT[3];
 extern const char* const            gSubMenu_BATTYP[5];
 extern const char* const            gSubMenu_SET_NAV[2];
 
-#ifndef ENABLE_FEAT_F4HWN
+#if !defined(ENABLE_FEAT_F4HWN) || defined(ENABLE_SCRAMBLER)
     extern const char* const        gSubMenu_SCRAMBLER[11];
 #endif
 
