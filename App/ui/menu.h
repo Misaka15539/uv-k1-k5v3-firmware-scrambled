@@ -235,7 +235,7 @@ extern const char* const            gSubMenu_BATTYP[5];
 extern const char* const            gSubMenu_SET_NAV[2];
 
 #if !defined(ENABLE_FEAT_F4HWN) || defined(ENABLE_SCRAMBLER)
-    extern const char* const        gSubMenu_SCRAMBLER[11];
+    extern const char* const        gSubMenu_SCRAMBLER[12];
 #endif
 
 typedef struct /* __attribute__((packed)) */ {
@@ -258,7 +258,8 @@ extern int               edit_index;
 extern bool              edit_is_uppercase;
 
 void UI_DisplayMenu(void);
-int UI_MENU_GetCurrentMenuId();
+const t_menu_item *UI_MENU_GetMenuItem(uint8_t visible_index);
+uint8_t UI_MENU_GetMenuCount(void);
+int UI_MENU_GetCurrentMenuId(void);
 uint8_t UI_MENU_GetMenuIdx(uint8_t id);
-
 #endif

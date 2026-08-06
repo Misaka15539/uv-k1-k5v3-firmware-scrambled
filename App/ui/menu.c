@@ -381,6 +381,7 @@ const char* const gSubMenu_SCRAMBLER[] =
     "OFF",
     "2600Hz",
     "2700Hz",
+    "2750Hz",
     "2800Hz",
     "2900Hz",
     "3000Hz",
@@ -535,18 +536,90 @@ const uint8_t gSubMenu_SIDEFUNCTIONS_size = ARRAY_SIZE(gSubMenu_SIDEFUNCTIONS);
 
 bool    gIsInSubMenu;
 uint8_t gMenuCursor;
-int UI_MENU_GetCurrentMenuId() {
-    if(gMenuCursor < ARRAY_SIZE(MenuList))
-        return MenuList[gMenuCursor].menu_id;
 
-    return MenuList[ARRAY_SIZE(MenuList)-1].menu_id;
+static bool UI_MENU_ShouldSkipRawItem(const uint8_t raw_index)
+{
+#ifdef ENABLE_SCRAMBLER
+    if (MenuList[raw_index].menu_id == MENU_SCR && !gSetting_ScrambleEnable)
+        return true;
+#else
+    (void)raw_index;
+#endif
+
+    return false;
+}
+
+const t_menu_item *UI_MENU_GetMenuItem(const uint8_t visible_index)
+{
+    uint8_t visible = 0;
+
+    for (uint8_t raw = 0; raw < ARRAY_SIZE(MenuList); raw++)
+    {
+        if (MenuList[raw].name[0] == 0)
+            break;
+
+        if (!gF_LOCK && MenuList[raw].menu_id == FIRST_HIDDEN_MENU_ITEM)
+            break;
+
+        if (UI_MENU_ShouldSkipRawItem(raw))
+            continue;
+
+        if (visible == visible_index)
+            return &MenuList[raw];
+
+        visible++;
+    }
+
+    return &MenuList[ARRAY_SIZE(MenuList) - 1];
+}
+
+uint8_t UI_MENU_GetMenuCount(void)
+{
+    uint8_t count = 0;
+
+    for (uint8_t raw = 0; raw < ARRAY_SIZE(MenuList); raw++)
+    {
+        if (MenuList[raw].name[0] == 0)
+            break;
+
+        if (!gF_LOCK && MenuList[raw].menu_id == FIRST_HIDDEN_MENU_ITEM)
+            break;
+
+        if (UI_MENU_ShouldSkipRawItem(raw))
+            continue;
+
+        count++;
+    }
+
+    return count;
+}
+
+int UI_MENU_GetCurrentMenuId(void)
+{
+    return UI_MENU_GetMenuItem(gMenuCursor)->menu_id;
 }
 
 uint8_t UI_MENU_GetMenuIdx(uint8_t id)
 {
-    for(uint8_t i = 0; i < ARRAY_SIZE(MenuList); i++)
-        if(MenuList[i].menu_id == id)
-            return i;
+    uint8_t visible = 0;
+
+    for (uint8_t raw = 0; raw < ARRAY_SIZE(MenuList); raw++)
+    {
+        if (MenuList[raw].name[0] == 0)
+            break;
+
+        if (!gF_LOCK && MenuList[raw].menu_id == FIRST_HIDDEN_MENU_ITEM)
+            break;
+
+        if (UI_MENU_ShouldSkipRawItem(raw))
+            continue;
+
+        if (MenuList[raw].menu_id == id)
+            return visible;
+
+        visible++;
+    }
+
     return 0;
 }
 
@@ -647,7 +720,7 @@ void UI_DisplayMenu(void)
     for (i = 0; i < 3; i++)
         if (gMenuCursor > 0 || i > 0)
             if ((gMenuListCount - 1) != gMenuCursor || i != 2)
-                UI_PrintString(MenuList[gMenuCursor + i - 1].name, 0, 0, i * 2, 8);
+                UI_PrintString(UI_MENU_GetMenuItem(gMenuCursor + i - 1)->name, 0, 0, i * 2, 8);
 
     // invert the current menu list item pixels
     for (i = 0; i < (8 * menu_list_width); i++)
@@ -683,17 +756,17 @@ void UI_DisplayMenu(void)
                 if (prev_index < 0) {
                     prev_index = menu_count - 1;
                 }
-                UI_PrintStringSmallNormal(MenuList[prev_index].name, 0, 0, 1);
+                UI_PrintStringSmallNormal(UI_MENU_GetMenuItem(prev_index)->name, 0, 0, 1);
 
                 // current menu item - keep big n fat
-                UI_PrintString(MenuList[menu_index].name, 0, 0, 2, 8);
+                UI_PrintString(UI_MENU_GetMenuItem(menu_index)->name, 0, 0, 2, 8);
 
                 // trailing menu item - small text
                 int next_index = menu_index + 1;
                 if (next_index >= menu_count) {
                     next_index = 0;
                 }
-                UI_PrintStringSmallNormal(MenuList[next_index].name, 0, 0, 4);
+                UI_PrintStringSmallNormal(UI_MENU_GetMenuItem(next_index)->name, 0, 0, 4);
 
 
                 // draw the menu index number/count
@@ -706,7 +779,7 @@ void UI_DisplayMenu(void)
             {   
                 // current menu item
 //              strcat(String, ":");
-                UI_PrintString(MenuList[menu_index].name, 0, 0, 0, 8);
+                UI_PrintString(UI_MENU_GetMenuItem(menu_index)->name, 0, 0, 0, 8);
 //              UI_PrintStringSmallNormal(String, 0, 0, 0);
             }
 
